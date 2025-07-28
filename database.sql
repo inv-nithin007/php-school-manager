@@ -1,8 +1,8 @@
-
+-- Create the database
 CREATE DATABASE IF NOT EXISTS school_management;
 USE school_management;
 
--- Admin table for authentication
+-- Table 1: Admin table (for login)
 CREATE TABLE admin (
     id INT PRIMARY KEY AUTO_INCREMENT,
     username VARCHAR(50) NOT NULL,
@@ -12,7 +12,14 @@ CREATE TABLE admin (
 -- Insert default admin user
 INSERT INTO admin (username, password) VALUES ('admin', 'admin');
 
--- Students table for registration
+-- Table 2: Login attempts table (for security blocking)
+CREATE TABLE login_attempts (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    attempt_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    failed_attempts INT DEFAULT 1
+);
+
+-- Table 3: Students table (for student registration)
 CREATE TABLE students (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL,
