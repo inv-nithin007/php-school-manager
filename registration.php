@@ -1,6 +1,13 @@
 <?php
 session_start();
 
+// Handle logout - destroy session and redirect
+if (isset($_GET['logout'])) {
+    session_destroy();
+    header('Location: login.php');
+    exit();
+}
+
 // Check if admin is logged in
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
     header('Location: login.php');
@@ -23,8 +30,8 @@ try {
     die("Database connection failed: " . $e->getMessage());
 }
 
-// Handle student registration
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+// Handle student registration - ONLY when it's not a logout request
+if ($_SERVER['REQUEST_METHOD'] == 'POST' ) {
     $name = trim($_POST['name']);
     $reg_number = trim($_POST['registration_number']);
     $age = (int)$_POST['age'];
@@ -101,57 +108,57 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 <body style="font-family: Arial; padding: 20px;">
     <div style="max-width: 500px; margin: 0 auto;">
         <h1 style="text-align: center;">Student Registration</h1>
-        <p style="text-align: right;">
-            Welcome, <?php echo $_SESSION['admin_username']; ?> | 
-            <a href="login.php?logout=1">Logout</a>
+        <p>
+            Welcome, <?php echo $_SESSION['admin_username']; ?>
         </p>
         
         <?php if ($error_message): ?>
-            <div style="background: #ffe6e6; color: red; padding: 10px; border-radius: 4px; margin: 10px 0;">
+            <div style="background: white; color: red; padding: 10px;">
                 <?php echo $error_message; ?>
             </div>
         <?php endif; ?>
         
         <?php if ($success_message): ?>
-            <div style="background: #e6ffe6; color: green; padding: 10px; border-radius: 4px; margin: 10px 0;">
+            <div style="background: white; color: green; padding: 10px;">
                 <?php echo $success_message; ?>
             </div>
         <?php endif; ?>
         
+        <!-- MAIN REGISTRATION FORM -->
         <form method="POST">
             <p>
                 <label>Name:</label>
-                <input type="text" name="name" required style="width: 100%; padding: 8px; box-sizing: border-box;" 
-                       value="<?php echo isset($name) ? htmlspecialchars($name) : ''; ?>">
+                <input type="text" name="name" required style="width: 100%; padding: 8px;" 
+                       value="<?php echo isset($name) ? $name : ''; ?>">
             </p>
             
             <p>
                 <label>Registration Number:</label>
-                <input type="text" name="registration_number" required style="width: 100%; padding: 8px; box-sizing: border-box;"
-                       placeholder="REG-2024-0001" value="<?php echo isset($reg_number) ? htmlspecialchars($reg_number) : ''; ?>">
+                <input type="text" name="registration_number" required style="width: 100%; padding: 8px;"
+                       placeholder="REG-2024-0001" value="<?php echo isset($reg_number) ? $reg_number : ''; ?>">
             </p>
             
             <p>
                 <label>Age:</label>
-                <input type="number" name="age" min="18" max="25" required style="width: 100%; padding: 8px; box-sizing: border-box;"
-                       value="<?php echo isset($age) ? htmlspecialchars($age) : ''; ?>">
+                <input type="number" name="age" min="18" max="25" required style="width: 100%; padding: 8px;"
+                       value="<?php echo isset($age) ? $age : ''; ?>">
             </p>
             
             <p>
                 <label>Email:</label>
-                <input type="email" name="email" required style="width: 100%; padding: 8px; box-sizing: border-box;"
-                       value="<?php echo isset($email) ? htmlspecialchars($email) : ''; ?>">
+                <input type="email" name="email" required style="width: 100%; padding: 8px;"
+                       value="<?php echo isset($email) ? $email : ''; ?>">
             </p>
             
             <p>
                 <label>Phone Number:</label>
-                <input type="text" name="phone" required style="width: 100%; padding: 8px; box-sizing: border-box;"
-                       placeholder="10 digits only" value="<?php echo isset($phone) ? htmlspecialchars($phone) : ''; ?>">
+                <input type="text" name="phone" required style="width: 100%; padding: 8px;"
+                       placeholder="10 digits only" value="<?php echo isset($phone) ? $phone : ''; ?>">
             </p>
             
             <p>
                 <label>Course:</label>
-                <select name="course" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+                <select name="course" required style="width: 100%; padding: 8px;">
                     <option value="">Select Course</option>
                     <option value="Computer Science" <?php echo (isset($course) && $course == 'Computer Science') ? 'selected' : ''; ?>>Computer Science</option>
                     <option value="Mathematics" <?php echo (isset($course) && $course == 'Mathematics') ? 'selected' : ''; ?>>Mathematics</option>
@@ -162,9 +169,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             </p>
             
             <p>
-                <input type="submit" value="Register Student" style="padding: 12px 20px; background: #4CAF50; color: white; border: none; width: 100%; cursor: pointer;">
+                <input type="submit" value="Register Student" style="padding: 12px 20px; background: green; color: white; border: none; width: 100%; cursor: pointer;">
             </p>
         </form>
+        
+        <!-- SIMPLE NAVIGATION LINKS (Alternative approach) -->
+        <p>
+            <a href="list.php" style="display: inline-block; padding: 12px 20px; background: blue; color: white; text-decoration: none; width: 100%; text-align: center; box-sizing: border-box;">List Students</a>
+        </p>
+        
+        <p>
+            <a href="?logout" style="display: inline-block; padding: 12px 20px; background: red; color: white;  width: 100%; text-align: center; box-sizing: border-box;">Logout</a>
+        </p>
     </div>
 </body>
 </html>

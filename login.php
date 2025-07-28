@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $_SESSION['admin_username'] = $input_username;
             
             // Reset failed attempts on successful login
-            $stmt = $pdo->prepare("DELETE FROM login_attempts WHERE attempt_time < DATE_SUB(NOW(), INTERVAL 5 MINUTE)");
+            $stmt = $pdo->prepare("DELETE FROM login_attempts ");
             $stmt->execute();
             
             header('Location: registration.php');
@@ -110,7 +110,7 @@ if (isset($_GET['logout'])) {
             </p>
         </form>
         
-        <p><em>Use: admin / admin</em></p>
+        
     </div>
     
 </body>
